@@ -41,7 +41,7 @@ CORS(app)
 socketio = SocketIO(app, cors_allowed_origins="*")
 
 # Configuration
-API_KEY = os.getenv('API_KEY', 'your-secret-key-12345')
+API_KEY = os.getenv('API_KEY', 'e23c878c2c0783985a0331f304fc73ba6b0449063f756ea9b88f6bf50386f776')
 app.config['JSON_AS_ASCII'] = False
 app.config['JSON_SORT_KEYS'] = False
 
@@ -514,4 +514,4 @@ if __name__ == '__main__':
         allow_unsafe_werkzeug = True
 
     logger.info(f"Starting server on {host}:{port} (debug={debug}, allow_unsafe_werkzeug={allow_unsafe_werkzeug})")
-    socketio.run(app, host=host, port=port, debug=debug, allow_unsafe_werkzeug=allow_unsafe_werkzeug)
+    socketio.run(app, host=host, port=port, debug=debug, allow_unsafe_werkzeug=True)
