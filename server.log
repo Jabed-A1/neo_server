@@ -1,0 +1,25 @@
+2026-03-27 19:21:40,603 - __main__ - WARNING - eventlet not available, using threading
+2026-03-27 19:21:40,604 - __main__ - INFO - Starting server on 0.0.0.0:5000 (debug=False, allow_unsafe_werkzeug=True)
+✓ Database initialized at /home/jabed/Documents/wave appp/database.db
+
+======================================================================
+          Phone Monitoring System - Backend Server
+======================================================================
+Host: 0.0.0.0
+Port: 5000
+Debug Mode: False
+API Key: your-secre***
+Database: database.db
+======================================================================
+
+ * Serving Flask app 'server'
+ * Debug mode: off
+2026-03-27 19:21:40,611 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.169:5000
+2026-03-27 19:21:40,611 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-03-27 19:21:45,342 - werkzeug - INFO - 127.0.0.1 - - [27/Mar/2026 19:21:45] "GET /health HTTP/1.1" 200 -
+2026-03-27 19:21:45,385 - werkzeug - INFO - 127.0.0.1 - - [27/Mar/2026 19:21:45] "GET /dashboard HTTP/1.1" 200 -
+2026-03-27 19:21:45,427 - werkzeug - INFO - 127.0.0.1 - - [27/Mar/2026 19:21:45] "POST /api/upload HTTP/1.1" 200 -
+2026-03-27 19:21:45,433 - werkzeug - INFO - 127.0.0.1 - - [27/Mar/2026 19:21:45] "GET /api/device HTTP/1.1" 200 -

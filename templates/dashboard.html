@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phone Monitoring Control Panel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <!-- Google Maps -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBu-_0lJDdKZsS9lspWXqKHXw0lFmN4Gvw"></script>
+    <!-- Socket.IO client -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>📱 Phone Monitor</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#overview" class="nav-link active" data-section="overview">
+                    <span class="icon">📊</span>
+                    <span class="label">Overview</span>
+                </a>
+                <a href="#device" class="nav-link" data-section="device">
+                    <span class="icon">🔋</span>
+                    <span class="label">Device Status</span>
+                </a>
+                <a href="#location" class="nav-link" data-section="location">
+                    <span class="icon">📍</span>
+                    <span class="label">Location</span>
+                </a>
+                <a href="#apps" class="nav-link" data-section="apps">
+                    <span class="icon">📦</span>
+                    <span class="label">Installed Apps</span>
+                </a>
+                <a href="#notifications" class="nav-link" data-section="notifications">
+                    <span class="icon">🔔</span>
+                    <span class="label">Notifications</span>
+                </a>
+                <a href="#usage" class="nav-link" data-section="usage">
+                    <span class="icon">⏱️</span>
+                    <span class="label">App Usage</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="connection-status">
+                    <span id="status-indicator" class="status-dot disconnected"></span>
+                    <span id="status-text">Disconnected</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <h2 id="page-title">Dashboard Overview</h2>
+                <div class="header-actions">
+                    <div class="sync-info">
+                        <span>Last Sync: <span id="last-sync-time">--:--:--</span></span>
+                    </div>
+                    <button id="refresh-btn" class="btn btn-primary">
+                        🔄 Refresh
+                    </button>
+                </div>
+            </header>
+
+            <!-- Sections Container -->
+            <div class="sections-container">
+
+                <!-- OVERVIEW SECTION -->
+                <section id="overview" class="section active">
+                    <h3>System Overview</h3>
+                    <div class="overview-grid">
+                        <!-- Quick Stats Cards -->
+                        <div class="overview-card">
+                            <div class="card-icon battery">🔋</div>
+                            <div class="card-content">
+                                <div class="card-label">Battery Level</div>
+                                <div class="card-value" id="overview-battery">--%</div>
+                                <div class="card-subtext" id="overview-battery-status">--</div>
+                            </div>
+                        </div>
+
+                        <div class="overview-card">
+                            <div class="card-icon">📱</div>
+                            <div class="card-content">
+                                <div class="card-label">Device Name</div>
+                                <div class="card-value" id="overview-device">--</div>
+                                <div class="card-subtext" id="overview-model">Unknown Model</div>
+                            </div>
+                        </div>
+
+                        <div class="overview-card">
+                            <div class="card-icon">🕒</div>
+                            <div class="card-content">
+                                <div class="card-label">Last Update</div>
+                                <div class="card-value" id="overview-update">--</div>
+                                <div class="card-subtext" id="overview-status">Offline</div>
+                            </div>
+                        </div>
+
+                        <div class="overview-card">
+                            <div class="card-icon">📦</div>
+                            <div class="card-content">
+                                <div class="card-label">Apps Installed</div>
+                                <div class="card-value" id="overview-apps">0</div>
+                                <div class="card-subtext">Total applications</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mini Charts -->
+                    <div class="mini-charts">
+                        <div class="mini-chart-container">
+                            <h4>Battery Level</h4>
+                            <canvas id="battery-chart"></canvas>
+                        </div>
+                        <div class="mini-chart-container">
+                            <h4>Top 5 Apps by Usage</h4>
+                            <canvas id="top-apps-chart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- DEVICE STATUS SECTION -->
+                <section id="device" class="section">
+                    <h3>Device Status</h3>
+                    <div class="device-panel">
+                        <div class="device-info-grid">
+                            <div class="info-item">
+                                <label>Device Name</label>
+                                <div class="info-value" id="device-name-display">--</div>
+                            </div>
+                            <div class="info-item">
+                                <label>Model</label>
+                                <div class="info-value" id="device-model-display">--</div>
+                            </div>
+                            <div class="info-item">
+                                <label>Connection Status</label>
+                                <div class="info-value" id="device-status-display">--</div>
+                            </div>
+                            <div class="info-item">
+                                <label>Last Update</label>
+                                <div class="info-value" id="device-update-display">--</div>
+                            </div>
+                        </div>
+
+                        <div class="battery-section">
+                            <h4>Battery Status</h4>
+                            <div class="battery-display">
+                                <div class="battery-bar">
+                                    <div class="battery-fill" id="battery-indicator"></div>
+                                </div>
+                                <span class="battery-text" id="battery-text">--%</span>
+                            </div>
+                            <p class="battery-health" id="battery-health">Unknown</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- LOCATION SECTION -->
+                <section id="location" class="section">
+                    <h3>Live Location</h3>
+                    <div class="location-panel">
+                        <div class="location-info">
+                            <div class="coord-item">
+                                <label>Latitude</label>
+                                <div id="location-latitude">--</div>
+                            </div>
+                            <div class="coord-item">
+                                <label>Longitude</label>
+                                <div id="location-longitude">--</div>
+                            </div>
+                            <div class="coord-item full-width">
+                                <label>Coordinates</label>
+                                <div id="location-coordinates">--</div>
+                            </div>
+                        </div>
+                        <div id="map" class="map-container"></div>
+                    </div>
+                </section>
+
+                <!-- INSTALLED APPS SECTION -->
+                <section id="apps" class="section">
+                    <h3>Installed Applications</h3>
+                    <div class="apps-panel">
+                        <div class="apps-search">
+                            <input type="text" id="apps-search-input" placeholder="Search applications..." class="search-input">
+                            <span class="app-count" id="app-count">0 apps</span>
+                        </div>
+                        <div id="apps-list" class="apps-list">
+                            <p class="empty-state">Loading applications...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- NOTIFICATIONS SECTION -->
+                <section id="notifications" class="section">
+                    <h3>Live Notifications</h3>
+                    <div class="notifications-panel">
+                        <div class="notifications-controls">
+                            <input type="text" id="notif-search-input" placeholder="Search notifications..." class="search-input">
+                            <button id="clear-notif-btn" class="btn btn-small">Clear All</button>
+                        </div>
+                        <div id="live-notifications" class="notifications-list">
+                            <p class="empty-state">No notifications yet...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- NOTIFICATION LOGS SECTION -->
+                <section id="usage" class="section">
+                    <h3>App Usage Analytics</h3>
+                    <div class="usage-panel">
+                        <div class="usage-charts">
+                            <div class="chart-container">
+                                <h4>Top Apps by Usage Time</h4>
+                                <canvas id="usage-chart"></canvas>
+                            </div>
+                            <div class="chart-container">
+                                <h4>Usage Distribution</h4>
+                                <canvas id="distribution-chart"></canvas>
+                            </div>
+                        </div>
+                        <div class="usage-logs">
+                            <h4>Recent Usage Logs</h4>
+                            <div id="usage-logs-list" class="logs-list">
+                                <p class="empty-state">No usage data yet...</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+
+        <!-- Toast Notifications -->
+        <div id="toast-container" class="toast-container"></div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.js"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
